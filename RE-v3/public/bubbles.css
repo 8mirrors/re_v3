@@ -1,0 +1,93 @@
+#messages {
+    gap:6px;
+    padding:14px max(11px, calc((100% - 960px)/2)) 18px;
+}
+#messages > :first-child {margin-top:auto}
+#messages .date-divider {margin-bottom:10px;font-size:12px;padding:4px 12px}
+#sample {display:flex;flex-direction:column;gap:7px;padding:14px}
+#sample .message,#messages .message {
+    flex:none;
+    max-width:min(86%,680px);
+    min-width:0;
+    align-self:flex-start;
+}
+#sample .message.self,#messages .message.self {align-self:flex-end}
+:is(#sample,#messages) .message .msg-content {
+    display:flex;
+    flex-wrap:wrap;
+    align-items:flex-end;
+    column-gap:10px;
+    row-gap:1px;
+    max-width:100%;
+    padding:8px 13px;
+    font:400 var(--bubble-font)/1.35 system-ui,sans-serif;
+    background:color-mix(in srgb,var(--sidebar-hover) 76%, transparent);
+    background-image:linear-gradient(145deg,#ffffff0d,transparent 70%);
+    color:var(--text);
+    -webkit-backdrop-filter:blur(10px) saturate(135%);
+    backdrop-filter:blur(10px) saturate(135%);
+    border:1px solid #ffffff24;
+    box-shadow:inset 0 1px 0 #ffffff0d,0 2px 6px #00000012;
+    border-radius:var(--bubble-tr) var(--bubble-tl) var(--bubble-bl) var(--bubble-br);
+}
+:is(#sample,#messages) .message.self .msg-content {
+    background-color:color-mix(in srgb,var(--burgundy) 73%,transparent);
+    background-image:linear-gradient(130deg,#ffffff12,#00000014);
+    border-radius:var(--bubble-tl) var(--bubble-tr) var(--bubble-br) var(--bubble-bl);
+    color:white;
+}
+.light-theme :is(#sample,#messages) .message.self .msg-content {
+    background-color:color-mix(in srgb,var(--burgundy) 88%,transparent);
+}
+.light-theme :is(#sample,#messages) .message.other .msg-content {
+    background-color:color-mix(in srgb,var(--bg-panel) 87%,transparent);
+    border-color:#00000010;
+}
+#messages .self .msg-content {cursor:pointer}
+#messages .author {flex-basis:100%;margin:0;font-size:.79em;overflow-wrap:anywhere}
+#messages .self .author,#messages.personal .author {display:none}
+:is(#messages,#sample) .msg-text {min-width:0;max-width:100%;white-space:pre-wrap;overflow-wrap:anywhere}
+:is(#messages,#sample) .time {
+    margin:0 0 1px auto;
+    font:400 clamp(10px,.72em,14px)/1.3 system-ui,sans-serif;
+    display:flex;align-items:center;gap:4px;
+    white-space:nowrap;
+    color:inherit;
+    opacity:.8;
+}
+.msg-status {letter-spacing:-.24em;padding-right:.24em;font-weight:600}
+#open-bubbles,#reset-bubbles,#back-style,#message-menu button {
+    background:var(--sidebar-hover);color:var(--text);font:500 15px system-ui;
+}
+#open-bubbles {
+    display:flex;justify-content:space-between;align-items:center;
+    width:100%;padding:10px 14px;margin-top:12px;border:1px solid var(--border);border-radius:14px;
+}
+#open-bubbles span,#back-style {font:26px/1 system-ui;color:var(--highlight)}
+#back-style {padding:4px 12px 8px;border-radius:50%}
+#appearance:has(#bubble-style:not([hidden])) .settings-head {gap:8px}
+#bubble-style label {display:grid;grid-template-columns:1fr auto;align-items:center;font-size:14px}
+#bubble-style output {color:var(--highlight);font-size:13px;font-variant-numeric:tabular-nums}
+#bubble-style input[type=range] {
+    grid-column:1/-1;width:100%;min-width:0;height:32px;margin:0;padding:0;
+    background:transparent!important;accent-color:var(--highlight);cursor:pointer;
+}
+#size-controls {margin-top:16px}
+#corner-controls {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px 20px}
+#corner-controls label {font-size:12px}
+#bubble-style small {display:block;color:var(--text-muted);font-size:12px}
+#reset-bubbles {margin-top:14px;width:100%;color:var(--highlight)}
+#shapes i {background:var(--burgundy);width:46px;height:26px;border-radius:12px 12px 3px 12px}
+#shapes [data-shape="1"] i {border-radius:30px}
+#shapes [data-shape="2"] i {border-radius:3px}
+#message-menu {width:min(310px,90vw);border:1px solid var(--border-light);border-radius:20px;background:var(--bg-panel);padding:10px}
+#message-menu::backdrop {background:#08091080}
+#message-menu button {display:block;width:100%;margin:4px 0;padding:14px}
+#message-menu #delete-own {color:var(--offline)}
+#message-menu button:hover,#open-bubbles:hover,#reset-bubbles:hover {background:var(--burgundy);color:white}
+@media(max-width:365px) {
+    #appearance .settings-head h2 {font-size:17px}
+    #corner-controls {column-gap:12px}
+    #corner-controls label,#corner-controls output {font-size:11px}
+    #sample .message {max-width:100%}
+}

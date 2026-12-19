@@ -1,0 +1,292 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1, interactive-widget=resizes-content">
+    <title>RE — мессенджер</title>
+    <link rel="manifest" href="/app.webmanifest"><link rel="apple-touch-icon" href="/re-192.png"><link rel="icon" href="/re-192.png">
+    <meta name="theme-color" content="#800020">
+    <link rel="stylesheet" href="index.css">
+    <link rel="stylesheet" href="appearance.css">
+    <link rel="stylesheet" href="bubbles.css">
+</head>
+<body>
+    <!-- ЭКРАН ЗАГРУЗКИ -->
+    <div id="preloader">
+        <div id="preloader-glow"></div>
+        <img src="/re-logo.png" alt="RE Logo" id="preloader-logo">
+    </div>
+
+    <div id="auth-container">
+        <button id="theme-toggle-auth" class="icon-btn" style="position: absolute; top: 20px; right: 20px; font-size: 1.5rem;" title="Настройки оформления" aria-label="Настройки оформления">⚙︎</button>
+        
+        <div id="login">
+            <img width="72" style="border-radius:20px;margin-bottom:16px" src="/re-192.png" alt="RE"><p>Вход в RE</p>
+            <input placeholder="Введите имя.." id="name-login">
+            <input placeholder="Введите пароль.." id="password-login" type="password">
+            <button id="enter-login">Войти</button>
+            <div class="form-error" id="error-login"></div>
+            <div class="switch">Нет аккаунта? <button type="button" id="to-register">Создать</button></div>
+        </div>
+
+        <div id="register" class="hidden">
+            <p>Регистрация в RE</p>
+            <input placeholder="Введите имя.." id="name-register">
+            <input placeholder="Введите пароль.." id="password-login1" type="password">
+            <input placeholder="Повторите пароль.." id="password-login2" type="password">
+            
+            <div class="avatar-selection">
+                <p style="font-size: 0.9rem; margin: 10px 0 5px;">Выберите аватарку:</p>
+                <div class="avatar-options">
+                    <img src="/avatars/default1.png" class="avatar-option active" data-src="/avatars/default1.png" alt="1">
+                    <img src="/avatars/default2.png" class="avatar-option" data-src="/avatars/default2.png" alt="2">
+                    <img src="/avatars/default3.png" class="avatar-option" data-src="/avatars/default3.png" alt="3">
+                    <img src="/avatars/default4.png" class="avatar-option" data-src="/avatars/default4.png" alt="4">
+                </div>
+            </div>
+
+            <button id="enter-register">Зарегистрироваться</button>
+            <div class="form-error" id="error-register"></div>
+            <div class="switch">Уже есть аккаунт? <button type="button" id="to-login">Войти</button></div>
+        </div>
+    </div>
+
+    <div id="chat" class="hidden">
+        <div id="sidebar-overlay" class="hidden"></div>
+        <div id="sidebar" class="sidebar">
+            <div class="sidebar-header">
+                <h2>Чаты</h2>
+                <button id="close-sidebar" class="icon-btn">✖</button>
+            </div>
+            
+            <div class="sidebar-controls">
+                <button id="create-chat-btn" class="btn-outline" style="width: 100%; margin-bottom: 10px;">+ Создать чат</button>
+                <button id="friends-btn" class="btn-outline" style="width: 100%;">👥 Друзья</button>
+            </div>
+            
+            <button id="invite" class="btn-outline" style="margin:0 20px 10px">Поделиться ссылкой и ID</button>
+            <button id="appearance-open" class="btn-outline">⚙︎ Настройки</button>
+            <div id="chat-list" class="chat-list"></div>
+            
+            <div class="sidebar-footer">
+                <div class="user-profile">
+                    <img id="my-avatar" src="/avatars/default1.png" class="profile-avatar">
+                    <div class="user-info">
+                        <span id="username"></span>
+                        <span id="user-id" title="Ваш ID"></span>
+                    </div>
+                </div>
+                <div class="profile-actions">
+                    <button id="edit-username-btn" class="icon-btn" title="Настройки профиля">✏️</button>
+                    <button id="logout" class="btn-outline" style="padding: 6px 10px;">Выход</button>
+                </div>
+            </div>
+        </div>
+
+        <div class="chat-area">
+            <canvas id="wall" aria-hidden="true"></canvas>
+            <header>
+                <button id="open-sidebar" class="icon-btn">☰</button>
+                <h1 id="current-chat-title">Выберите чат</h1>
+                <button id="rename-chat-btn" class="icon-btn hidden" title="Переименовать чат">✏️</button>
+                <button id="members-btn" class="icon-btn hidden" title="Участники чата">👥</button>
+                <button id="add-member-btn" class="icon-btn hidden" title="Добавить участника">👤+</button>
+                <span id="status"></span>
+            </header>
+            
+            <div id="no-chats-message" class="hidden">
+                Откройте ☰ → Друзья и добавьте друга по ID.
+            </div>
+
+            <div id="messages"></div>
+            
+            <footer id="chat-footer">
+                <button id="theme-toggle-chat" class="icon-btn" title="Настройки оформления" aria-label="Настройки оформления">⚙︎</button>
+                <button id="attach-btn" class="icon-btn" title="Прикрепить файл">📎</button>
+                <input type="file" id="file-input" class="hidden">
+                <input id="text" placeholder="Введите сообщение..">
+                <button id="send" title="Отправить">➤</button>
+            </footer>
+        </div>
+    </div>
+
+    <!-- Модальное окно для просмотра картинок -->
+    <div id="image-modal" class="hidden">
+        <span id="close-modal">&times;</span>
+        <img id="modal-image" src="" alt="Просмотр">
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ОТПРАВКИ ФАЙЛА -->
+    <div id="file-modal" class="hidden">
+        <div class="file-modal-content">
+            <div class="file-modal-header">
+                <h2>Отправка файла</h2>
+                <button id="close-file-modal" class="icon-btn">✖</button>
+            </div>
+            <div class="file-modal-body">
+                <div id="file-preview-container"></div>
+                <div id="file-info"></div>
+            </div>
+            <div class="file-modal-footer">
+                <input id="file-caption" placeholder="Добавьте подпись к файлу...">
+                <button id="send-file-btn" class="primary-btn">Отправить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ СОЗДАНИЯ ЧАТА -->
+    <div id="create-chat-modal" class="hidden">
+        <div class="modal-box">
+            <h3>Создать новый чат</h3>
+            <input type="text" id="new-chat-title" placeholder="Название чата">
+            <div class="modal-actions">
+                <button id="cancel-create-chat" class="btn-outline">Отмена</button>
+                <button id="confirm-create-chat" class="primary-btn">Создать</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ПЕРЕИМЕНОВАНИЯ ЧАТА -->
+    <div id="rename-chat-modal" class="hidden">
+        <div class="modal-box">
+            <h3>Переименовать чат</h3>
+            <input type="text" id="rename-chat-input" placeholder="Новое название">
+            <div class="modal-actions">
+                <button id="cancel-rename-chat" class="btn-outline">Отмена</button>
+                <button id="confirm-rename-chat" class="primary-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ РЕДАКТИРОВАНИЯ СООБЩЕНИЯ -->
+    <div id="edit-message-modal" class="hidden">
+        <div class="modal-box">
+            <h3>Редактировать сообщение</h3>
+            <input type="text" id="edit-message-input" placeholder="Текст сообщения">
+            <div class="modal-actions">
+                <button id="cancel-edit-message" class="btn-outline">Отмена</button>
+                <button id="confirm-edit-message" class="primary-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ ДОБАВЛЕНИЯ УЧАСТНИКА -->
+    <div id="add-member-modal" class="hidden">
+        <div class="modal-box">
+            <h3>Добавить участника</h3>
+            <input type="number" id="new-member-id" placeholder="ID пользователя">
+            <div class="modal-actions">
+                <button id="cancel-add-member" class="btn-outline">Отмена</button>
+                <button id="confirm-add-member" class="primary-btn">Добавить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДЛЯ СМЕНЫ ПРОФИЛЯ -->
+    <div id="edit-profile-modal" class="hidden">
+        <div class="modal-box">
+            <h3>Настройки профиля</h3>
+            
+            <div style="text-align: center; margin-bottom: 15px;">
+                <img id="edit-avatar-preview" src="/avatars/default1.png" style="width: 80px; height: 80px; border-radius: 50%; object-fit: cover; border: 2px solid var(--burgundy);">
+                <br>
+                <button id="upload-avatar-btn" class="btn-outline" style="margin-top: 10px; font-size: 0.8rem;">Загрузить с устройства</button>
+                <input type="file" id="avatar-file-input" class="hidden" accept="image/*">
+            </div>
+
+            <input type="text" id="new-username" placeholder="Новое имя">
+            
+            <div class="modal-actions">
+                <button id="cancel-edit-profile" class="btn-outline">Отмена</button>
+                <button id="confirm-edit-profile" class="primary-btn">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО СО СПИСКОМ УЧАСТНИКОВ -->
+    <div id="members-modal" class="hidden">
+        <div class="modal-box" style="max-width: 500px;">
+            <h3>Участники чата</h3>
+            <div id="members-list" style="max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px; margin-top: 10px;">
+                <!-- Список будет генерироваться через JS -->
+            </div>
+            <div class="modal-actions" style="justify-content: space-between;">
+                <button id="leave-chat-btn" class="btn-outline" style="color: var(--offline); border-color: var(--offline);">Покинуть чат</button>
+                <button id="close-members-modal" class="primary-btn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- МОДАЛЬНОЕ ОКНО ДРУЗЕЙ -->
+    <div id="friends-modal" class="hidden">
+        <div class="modal-box" style="max-width: 500px;">
+            <h3>Друзья</h3>
+            <div style="display: flex; gap: 10px; margin-bottom: 15px;">
+                <input type="number" id="friend-id-input" placeholder="ID друга" style="flex:1;">
+                <button id="add-friend-btn" class="primary-btn">Добавить</button>
+            </div>
+            <div id="friends-list-container" style="max-height: 50vh; overflow-y: auto; display: flex; flex-direction: column; gap: 10px;">
+                <!-- Список друзей -->
+            </div>
+            <div class="modal-actions" style="justify-content: flex-end;">
+                <button id="close-friends-modal" class="primary-btn">Закрыть</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Полоса отмены удаления с таймером -->
+    <div id="undo-delete-bar" class="hidden">
+        <div class="undo-content">
+            <span>Сообщение удалено</span>
+            <button id="undo-delete-btn">Отменить</button>
+        </div>
+        <div id="undo-timer-bar"></div>
+    </div>
+
+    <dialog id="appearance" aria-labelledby="appearance-title">
+        <div class="settings-head">
+            <button id="back-style" hidden aria-label="Назад">‹</button><h2 id="appearance-title">Оформление</h2>
+            <button id="done" aria-label="Закрыть настройки">Готово</button>
+        </div>
+        <div id="sample">
+            <canvas id="mini" aria-hidden="true"></canvas>
+            <div class="message other"><div class="msg-content"><div class="msg-text">Вечером гуляем?</div><div class="time">18:41</div></div></div>
+            <div class="message self"><div class="msg-content"><div class="msg-text">Да, в семь ✨</div><div class="time">18:42 <span class="msg-status">✓✓</span></div></div></div>
+        </div>
+        <section id="main-style">
+        <button id="open-bubbles">Настройки сообщений <span aria-hidden="true">›</span></button>
+        <h3>Цвет интерфейса</h3>
+        <div id="colors" class="options" role="group" aria-label="Цвет интерфейса"></div>
+        <h3>Фон чата</h3>
+        <div id="patterns" class="options" role="group" aria-label="Фон чата">
+            <button data-pattern="plain"><i></i>Однотонный</button>
+            <button data-pattern="lines"><i></i>Контуры</button>
+            <button data-pattern="dots"><i></i>Точки</button>
+        </div>
+        <label id="motion-row">Анимация фона<input id="motion" type="checkbox" role="switch"></label>
+        </section>
+        <section id="bubble-style" hidden>
+            <h3>Форма сообщений</h3>
+            <div class="options" id="shapes" role="group" aria-label="Форма сообщений">
+                <button data-shape="0"><i></i>Мягкая</button>
+                <button data-shape="1"><i></i>Овальная</button>
+                <button data-shape="2"><i></i>Строгая</button>
+            </div>
+            <div id="size-controls"></div>
+            <h3>Скругление углов</h3>
+            <div id="corner-controls"></div>
+            <small>Для входящих сообщений углы отражаются зеркально.</small>
+            <button id="reset-bubbles">Вернуть стандартный вид</button>
+        </section>
+    </dialog>
+    <dialog id="message-menu" aria-label="Действия с сообщением">
+        <button id="edit-own">Редактировать</button>
+        <button id="delete-own">Удалить</button>
+        <button id="cancel-own">Отмена</button>
+    </dialog>
+    <script src="appearance.js"></script>
+    <script src="bubbles.js"></script>
+    <script src="api.js"></script>
+    <script src="client.js"></script>
+</body>
+</html>
